@@ -29,7 +29,7 @@ import java.io.File
  */
 class Pasx2Application : Application(), ImageLoaderFactory {
 
-	override fun onCreate() 
+	override fun onCreate() {
 		super.onCreate()
 		appContext = applicationContext
 		installCrashLogging()
