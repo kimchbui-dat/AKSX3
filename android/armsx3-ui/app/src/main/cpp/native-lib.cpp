@@ -1343,7 +1343,13 @@ extern "C" JNIEXPORT void JNICALL Java_com_armsx3_core_ARMSX3_xmbPamClose(
       coreLib.xmbPamClose(handle);
   }
 }
-
+extern "C" JNIEXPORT void JNICALL
+Java_com_armsx3_core_ARMSX3_requestMemoryCleanup(JNIEnv *env, jobject thiz, jint level) {
+if (coreLib.handle != nullptr) {
+auto fn = reinterpret_cast<void (*)(int)>(::dlsym(coreLib.handle, "_armsx3_requestMemoryCleanup"));
+if (fn != nullptr) fn(level);
+}
+}
 // Defer the config file write until endBatch. Null-safe like the rest: an older core
 // .so simply has no such symbol, and every settingsSet then saves as it always did.
 extern "C" JNIEXPORT void JNICALL
