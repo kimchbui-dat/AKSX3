@@ -9377,5 +9377,9 @@ extern "C" void *_armsx3_setCustomDriver(void *driverHandle) {
 
   return previous;
 }
-
+static volatile int g_kimsx3_cleanup_level = 0;
+extern "C" void _armsx3_requestMemoryCleanup(int level) {
+g_kimsx3_cleanup_level = level;
+armsx3_android.warning("KimSX3 cleanup requested");
+}
 #pragma GCC diagnostic pop
