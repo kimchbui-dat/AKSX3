@@ -1349,6 +1349,12 @@ if (coreLib.handle != nullptr) {
 auto fn = reinterpret_cast<void (*)(int)>(::dlsym(coreLib.handle, "_armsx3_requestMemoryCleanup"));
 if (fn != nullptr) fn(level);
 }
+}extern "C" JNIEXPORT void JNICALL
+Java_com_armsx3_MemoryGuard_cleanRam(JNIEnv *env, jobject thiz) {
+if (coreLib.handle != nullptr) {
+auto fn = reinterpret_cast<void (*)(int)>(::dlsym(coreLib.handle, "_armsx3_requestMemoryCleanup"));
+if (fn != nullptr) fn(2);
+}
 }
 // Defer the config file write until endBatch. Null-safe like the rest: an older core
 // .so simply has no such symbol, and every settingsSet then saves as it always did.
