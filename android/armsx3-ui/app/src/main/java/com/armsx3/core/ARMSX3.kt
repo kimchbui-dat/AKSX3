@@ -79,7 +79,7 @@ enum class BootResult
 
 class ARMSX3 {
     external fun openLibrary(path: String): Boolean
-
+    external fun requestMemoryCleanup(level: Int)
     /** Extract the Lossless Scaling shaders from a real filesystem path. Returns how many were
      *  found, or a negative value; frameGenShaderError() then explains why. */
     external fun frameGenImportShaders(path: String): Int
