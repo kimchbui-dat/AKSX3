@@ -29,12 +29,12 @@ import java.io.File
  */
 class Pasx2Application : Application(), ImageLoaderFactory {
 
-	override fun onCreate() {
+	override fun onCreate() 
 		super.onCreate()
 		appContext = applicationContext
 		installCrashLogging()
-	}
-
+	com.armsx3.MemoryGuard.start()
+}
 	companion object {
 		/** Application context for stores that outlive any Activity (DiscIcons). */
 		lateinit var appContext: android.content.Context
