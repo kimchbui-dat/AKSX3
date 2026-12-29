@@ -9384,6 +9384,6 @@ armsx3_android.warning("KimSX3 cleanup requested");
 // "C" void mi_collect(bool);
 static volatile int cooldown = 0;
 if (cooldown > 0) { cooldown--; return; }
-cooldown = 15;
+cooldown = 5;
 mi_collect(true);}
 #pragma GCC diagnostic pop
