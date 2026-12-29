@@ -6,7 +6,7 @@ import android.util.Log
 
 object MemoryGuard {
 private const val TAG = "KimSX3"
-private const val CRITICAL_MB = 2100L
+private const val CRITICAL_MB = 1500L
 @Volatile private var running = false
 
 external fun cleanRam()
