@@ -21,7 +21,11 @@ object MemoryGuard {
                     mb >= CRITICAL_MB -> Log.w(TAG, "RAM critical: $mb MB")
                     mb >= WARN_MB -> Log.w(TAG, "RAM warning: $mb MB")
                     else -> Log.i(TAG, "RAM: $mb MB")
-                }
+                }try {
+if (mb >= CRITICAL_MB) com.armsx3.core.ARMSX3().requestMemoryCleanup(2)
+else if (mb >= WARN_MB) com.armsx3.core.ARMSX3().requestMemoryCleanup(1)
+} catch (e: Throwable) {
+}
                 Thread.sleep(2000)
             }
         }.apply { isDaemon = true; name = "KimSX3-MemoryGuard" }.start()
