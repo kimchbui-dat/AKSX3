@@ -9376,14 +9376,40 @@ extern "C" void *_armsx3_setCustomDriver(void *driverHandle) {
   }
 
   return previous;
-}extern "C" void mi_collect(bool);
+}extern "C" void mi_collect(bool);static void kim_chia_nhan();
 static volatile int g_kimsx3_cleanup_level = 0;
 extern "C" void _armsx3_requestMemoryCleanup(int level) {
 g_kimsx3_cleanup_level = level;
-armsx3_android.warning("KimSX3 cleanup requested");
+kim_chia_nhan();armsx3_android.warning("KimSX3 cleanup requested");
 // "C" void mi_collect(bool);
 static volatile int cooldown = 0;
 if (cooldown > 0) { cooldown--; return; }
-cooldown = 5;
+cooldown =15;
 mi_collect(true);}
 #pragma GCC diagnostic pop
+#include <sched.h>
+#include <dirent.h>
+static void kim_pin(int tid, int cpu) {
+cpu_set_t s; CPU_ZERO(&s); CPU_SET(cpu, &s);
+sched_setaffinity(tid, sizeof(s), &s);
+}
+static void kim_chia_nhan() {
+DIR* d = opendir("/proc/self/task");
+if (!d) return;
+struct dirent* e;
+while ((e = readdir(d)) != nullptr) {
+int tid = atoi(e->d_name);
+if (tid <= 0) continue;
+char p[64]; char n[64] = {0};
+snprintf(p, sizeof(p), "/proc/self/task/%d/comm", tid);
+FILE* f = fopen(p, "r");
+if (!f) continue;
+fgets(n, sizeof(n), f); fclose(f);
+if (strstr(n, "RSX")) kim_pin(tid, 6);
+else if (strstr(n, "SPU")) kim_pin(tid, 4 + (tid % 2));
+else if (strstr(n, "PPU")) kim_pin(tid, 2 + (tid % 2));
+else if (strstr(n, "udio")) kim_pin(tid, 1);
+else if (strstr(n, "LLVM") || strstr(n, "ompile") || strstr(n, "hader")) kim_pin(tid, 0);
+}
+closedir(d);
+}
