@@ -9381,7 +9381,7 @@ static volatile int g_kimsx3_cleanup_level = 0;
 extern "C" void _armsx3_requestMemoryCleanup(int level) {
 g_kimsx3_cleanup_level = level;
 kim_cell();armsx3_android.warning("KimSX3 cleanup requested");
-// "C" void mi_collect(bool);
+extern "C" int malloc_trim(unsigned long); // "C" void mi_collect(bool);
 static volatile int cooldown = 0;
 if (cooldown > 0) { cooldown--; return; }
 cooldown  =4;
