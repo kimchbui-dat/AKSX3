@@ -2642,8 +2642,8 @@ bool ppu_load_exec(const ppu_exec_object& elf, bool virtual_load, const std::str
 				ppu_loader.notice("* libstub_start = *0x%x", proc_prx_param.libstub_start);
 				ppu_loader.notice("* unk0 = 0x%x", proc_prx_param.unk0);
 				ppu_loader.notice("* unk2 = 0x%x", proc_prx_param.unk2);
-                
-    // ===== KIM A56: xuong + LLVM cung dich, ho tro nhau =====
+           
+   #if 0 // ===== KIM A56: xuong + LLVM cung dich, ho tro nhau =====
     {
         bool ppu_initialize(const ppu_module<lv2_obj>&, bool, u64);
 
@@ -2661,7 +2661,8 @@ bool ppu_load_exec(const ppu_exec_object& elf, bool virtual_load, const std::str
                 ppu_initialize(_main, false, 0);
             }
         }
-    }
+    } 
+#endif
     // ===== Het khoi KIM A56 =====
 				std::unordered_map<u32, u32> nid_to_use_addr;
 				ppu_linkage_info dummy{};
@@ -2670,7 +2671,23 @@ bool ppu_load_exec(const ppu_exec_object& elf, bool virtual_load, const std::str
 
 				std::tie(std::ignore, nid_to_use_addr) = ppu_load_imports(_main, _main.relocs, virtual_load ? &dummy : &link, proc_prx_param.libstub_start, proc_prx_param.libstub_end);
 				select_from_nids_scenpdrm_addrs(_main.stub_addr_to_constant_state_of_registers, nid_to_use_addr);
+             // ===== KIM A56 lenh moi: xuong + LLVM dich that =====
+    {
+        bool ppu_initialize(const ppu_module<lv2_obj>&, bool, u64);
 
+        if (!ar && _main.elf_entry)
+        {
+            const bool xuong_ok = _main.analyse(0, _main.elf_entry, _main.seg0_code_end, applied);
+            const bool da_ok = xuong_ok && ppu_initialize(_main, false, 0);
+
+            if (!da_ok)
+            {
+                _main.analyse(0, _main.elf_entry, _main.seg0_code_end, applied);
+                ppu_initialize(_main, false, 0);
+            }
+        }
+    }
+    // ===== Het lenh moi KIM A56 ===== 
 				std::stable_sort(_main.relocs.begin(), _main.relocs.end());
 			}
 			break;
