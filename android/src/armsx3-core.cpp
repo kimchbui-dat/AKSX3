@@ -9381,11 +9381,11 @@ static volatile int g_kimsx3_cleanup_level = 0;
 extern "C" void _armsx3_requestMemoryCleanup(int level) {
 g_kimsx3_cleanup_level = level;
 armsx3_android.warning("KimSX3 cleanup requested");
-extern "C" int malloc_trim(unsigned long); // "C" void mi_collect(bool);
+
 static volatile int cooldown = 0;
 if (cooldown > 0) { cooldown--; return; }
 cooldown  =4;
-mi_collect(true);malloc_trim(0);}
+mi_collect(true);}
 #pragma GCC diagnostic pop
 #include <sched.h>
 #include <dirent.h>
