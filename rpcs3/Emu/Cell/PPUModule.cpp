@@ -2642,13 +2642,27 @@ bool ppu_load_exec(const ppu_exec_object& elf, bool virtual_load, const std::str
 				ppu_loader.notice("* libstub_start = *0x%x", proc_prx_param.libstub_start);
 				ppu_loader.notice("* unk0 = 0x%x", proc_prx_param.unk0);
 				ppu_loader.notice("* unk2 = 0x%x", proc_prx_param.unk2);
+                
+    // ===== KIM A56: xuong + LLVM cung dich, ho tro nhau =====
+    {
+        bool ppu_initialize(const ppu_module<lv2_obj>&, bool, u64);
 
-				if (proc_prx_param.magic != 0x1b434cecu)
-				{
-					ppu_loader.error("ppu_load_exec(): Bad magic! (0x%x)", proc_prx_param.magic);
-					return false;
-				}
+        if (!ar)
+        {
+            // Luot 1: thang xuong ve duong, thang LLVM ve da tiep
+            const bool xuong_ok = _main.analyse(0, 0, 0, applied);
+            const bool da_ok = xuong_ok && ppu_initialize(_main, false, 0);
 
+            // Luot 2: chua xong thi xuong ve bo sung,
+            // roi da dich not phan xuong vua tim them
+            if (!da_ok)
+            {
+                _main.analyse(0, 0, 0, applied);
+                ppu_initialize(_main, false, 0);
+            }
+        }
+    }
+    // ===== Het khoi KIM A56 =====
 				std::unordered_map<u32, u32> nid_to_use_addr;
 				ppu_linkage_info dummy{};
 
