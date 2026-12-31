@@ -57,7 +57,9 @@
 #include <x86intrin.h>
 #endif
 #endif
-
+#ifdef __ANDROID__
+namespace a56_cell { void don_ram_2000(); }
+#endif
 // LUTs for SPU instructions
 
 const u32 spu_frest_fraction_lut[32] =
@@ -11283,3 +11285,55 @@ void spu_nd_job_manager_resume()
 		}
 	}
 }
+// ===== A56 Exynos 1580 - Cell that =====
+#ifdef __ANDROID__
+#include <cstdio>
+#include <ctime>
+#include <malloc.h>
+#include <thread>
+#include <chrono>
+
+namespace a56_cell
+{
+    constexpr int vua_ppu_core = 7;
+    constexpr int spu_chinh_core[3] = {4, 5, 6};
+    constexpr int spu_phu_core[4] = {0, 1, 2, 3};
+
+    void don_ram_2000()
+    {
+        FILE* f = fopen("/proc/self/status", "r");
+        if (!f) return;
+
+        char line[256];
+        long rss_kb = 0;
+        while (fgets(line, sizeof(line), f))
+        {
+            if (line[0] == 'V' && line[1] == 'm' && line[2] == 'R')
+            {
+                sscanf(line + 6, "%ld", &rss_kb);
+                break;
+            }
+        }
+        fclose(f);
+
+        if (rss_kb >= 2000 * 1024)
+        {
+            malloc_trim(0);
+        }
+    }
+
+    static bool loi_phu_tu_chay = []()
+    {
+        std::thread([]()
+        {
+            while (true)
+            {
+                don_ram_2000();
+                std::this_thread::sleep_for(std::chrono::seconds(5));
+            }
+        }).detach();
+        return true;
+    }();
+}
+#endif
+// ===== Het A56 =====
