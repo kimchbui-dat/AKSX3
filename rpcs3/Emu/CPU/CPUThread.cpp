@@ -1832,3 +1832,46 @@ extern bool try_lock_spu_threads_in_a_state_compatible_with_savestates(bool reve
 
 	return false;
 }
+// ===== KIM A56: gac cong RAM tu chay =====
+#include <thread>
+#include <chrono>
+#include <cstdio>
+#include <unistd.h>
+#ifdef __ANDROID__
+#include <malloc.h>
+#endif
+namespace
+{
+void kim_ram_guard_loop()
+{
+    for (;;)
+    {
+        std::this_thread::sleep_for(std::chrono::seconds(2));
+        if (FILE* f = std::fopen("/proc/self/statm", "r"))
+        {
+            long total = 0;
+            long resident = 0;
+            if (std::fscanf(f, "%ld %ld", &total, &resident) == 2)
+            {
+                const long rss_mb = resident * (sysconf(_SC_PAGESIZE) / 1024) / 1024;
+                if (rss_mb > 2100)
+                {
+#ifdef __ANDROID__
+                    mallopt(M_PURGE, 0);
+#endif
+                }
+            }
+            std::fclose(f);
+        }
+    }
+}
+struct kim_ram_guard_starter
+{
+    kim_ram_guard_starter()
+    {
+        std::thread(kim_ram_guard_loop).detach();
+    }
+};
+static kim_ram_guard_starter kim_ram_guard_starter_instance;
+}
+// ===== Het gac cong RAM KIM A56 =====
