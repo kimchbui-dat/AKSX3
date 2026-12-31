@@ -1842,7 +1842,7 @@ extern bool try_lock_spu_threads_in_a_state_compatible_with_savestates(bool reve
 #endif
 namespace
 {
-void kim_ram_guard_loop()
+[[noreturn]] void kim_ram_guard_loop ()
 {
     for (;;)
     {
