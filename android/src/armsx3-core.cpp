@@ -9384,8 +9384,7 @@ kim_cell();armsx3_android.warning("KimSX3 cleanup requested");
 // "C" void mi_collect(bool);
 static volatile int cooldown = 0;
 if (cooldown > 0) { cooldown--; return; }
-cooldown =15;
-mi_collect(true);}
+cooldown  =4;mi_collect(true);malloc_trim(0);}
 #pragma GCC diagnostic pop
 #include <sched.h>
 #include <dirent.h>
