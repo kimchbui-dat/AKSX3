@@ -11318,7 +11318,7 @@ namespace a56_cell
 
         if (rss_kb >= 2000 * 1024)
         {
-            malloc_trim(0);
+            mallopt(M_PURGE, 0);
         }
     }
 
