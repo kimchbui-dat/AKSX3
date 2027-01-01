@@ -1604,7 +1604,7 @@ bool VKGSRender::on_vram_exhausted(rsx::problem_severity severity)
 
 	if (severity >= rsx::problem_severity::fatal || severe_eviction)
 #else
-	if (severity >= rsx::problem_severity::fatal)
+	if (severity >= rsx::problem_severity::severe)
 #endif
 	{
 		// Hard sync before trying to evict anything. This guarantees no UAF crashes in the driver.
@@ -2348,7 +2348,7 @@ void VKGSRender::retire_completed_work()
 	// Hard sync: the point is that frames actually RETIRE. check_present_status() inside
 	// flush_command_queue is what returns each retired frame's ring memory, and a heap that has
 	// run out has no other way to ask for it.
-	flush_command_queue(false);
+	flush_command_queue(true);
 }
 
 void VKGSRender::flush_command_queue(bool hard_sync, bool do_not_switch)
