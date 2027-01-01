@@ -3631,12 +3631,11 @@ bool VKGSRender::on_framebuffer_bound(const rsx::framebuffer_layout& layout)
 		// time and lags allocation by 4 replacement cycles, so the
 		// two no longer collide in the same moment.
 		
-m_retired_fbos.push_back(m_draw_fbo);
-m_draw_fbo = nullptr;
-		while (m_retired_fbos.size() > 4)
-		{
-			m_retired_fbos.front()->release();
-			m_retired_fbos.erase(m_retired_fbos.begin());
+m_draw_fbo->release();
+
+		
+		
+	
 		}
 	}
 #endif
