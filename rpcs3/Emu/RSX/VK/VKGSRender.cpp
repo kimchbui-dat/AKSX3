@@ -1586,37 +1586,54 @@ bool VKGSRender::on_vram_exhausted(rsx::problem_severity severity)
 
 	const auto resources = res();
 	bool texture_cache_relieved = false;
-#ifdef __APPLE__
-#if TARGET_OS_IPHONE
-	// iOS is often killed before fatal, so evict at severe too, at most every 5 s as it needs the hard sync
+
+
+	
+
+
+
+	
+ 
+
+
+	
+
+
+
+
+
+
+	bool severe_eviction = false;
+#if defined(__APPLE__) && TARGET_OS_IPHONE
+	severe_eviction = s_texture_quota_eviction;
+#endif
+
+	// Balanced allocation: evict early at severe, at most every 5 s,
+	// instead of waiting for fatal and draining everything at once.
 	static std::chrono::steady_clock::time_point s_last_severe_eviction{};
-	bool severe_eviction = s_texture_quota_eviction;
 
 	if (const auto now = std::chrono::steady_clock::now();
 		severity == rsx::problem_severity::severe && resources && now - s_last_severe_eviction >= std::chrono::seconds(5))
 	{
 		s_last_severe_eviction = now;
-		severe_eviction = resources->texture_cache.is_overallocated();
+		severe_eviction = severe_eviction || resources->texture_cache.is_overallocated();
 	}
-#else
-	constexpr bool severe_eviction = false;
-#endif
 
 	if (severity >= rsx::problem_severity::fatal || severe_eviction)
-#else
-	if (severity >= rsx::problem_severity::severe)
-#endif
 	{
 		// Hard sync before trying to evict anything. This guarantees no UAF crashes in the driver.
 		// As a bonus, we also get a free gc pass
 		if (rsx::prof::enabled()) [[unlikely]] rsx::prof::g_flush_sites[1]++; flush_command_queue(true, true);
 		g_fxo->get<vk::driver_manager_thread>().drain();
 
-#ifdef __APPLE__
 		if (resources && (severe_eviction || resources->texture_cache.is_overallocated()))
-#else
-		if (resources && resources->texture_cache.is_overallocated())
-#endif
+		
+
+
+
+
+
+
 		{
 			// Evict some unused textures. Do not evict any active references
 			std::set<u32> exclusion_list;
