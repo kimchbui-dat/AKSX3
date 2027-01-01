@@ -3636,7 +3636,7 @@ m_draw_fbo->release();
 		
 		
 	
-		}
+		
 	}
 #endif
 	{
