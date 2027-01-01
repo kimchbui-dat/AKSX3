@@ -1607,6 +1607,26 @@ bool VKGSRender::on_vram_exhausted(rsx::problem_severity severity)
 #if defined(__APPLE__) && TARGET_OS_IPHONE
 	severe_eviction = s_texture_quota_eviction;
 #endif
+	// Tong quan 3 lenh:
+	// 1. Cam thoat game: fatal thi ep vao duong xa, khong buong.
+	// 2. Cam don du lieu: severe + cache qua tai thi xa som.
+	// 3. Cam xa sach mot luc: ham nhip 2 giay, chi xa khi qua tai.
+	static std::chrono::steady_clock::time_point s_last_eviction{};
+
+	if (const auto now = std::chrono::steady_clock::now();
+		resources && resources->texture_cache.is_overallocated() &&
+		(severity >= rsx::problem_severity::fatal ||
+			(severity == rsx::problem_severity::severe &&
+				now - s_last_eviction >= std::chrono::seconds(2))))
+	{
+		s_last_eviction = now;
+		severe_eviction = true;
+	}
+
+	if (severity >= rsx::problem_severity::fatal)
+	{
+		severe_eviction = true;
+	}
 
 	// Balanced allocation: evict early at severe, at most every 5 s,
 	// instead of waiting for fatal and draining everything at once.
