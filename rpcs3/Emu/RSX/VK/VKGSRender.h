@@ -110,7 +110,7 @@ public:
 	//vk::fbo draw_fbo;
 	std::unique_ptr<vk::shader_cache> m_shaders_cache;
 	
-	std::vector<vk::framebuffer_holder*> m_retired_fbos;
+//std::vector<vk::framebuffer_holder*> m_retired_fbos;
 private:
 	std::unique_ptr<vk::program_cache> m_prog_buffer;
 
