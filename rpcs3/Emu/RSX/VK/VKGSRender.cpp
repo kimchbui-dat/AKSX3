@@ -3625,14 +3625,20 @@ bool VKGSRender::on_framebuffer_bound(const rsx::framebuffer_layout& layout)
 #if defined(__APPLE__) || defined(__ANDROID__)
 	if (m_draw_fbo && m_draw_fbo->retired)
 	{
-		// Nulling the pointer defeats the ignore_change early return; release while the holder is alive
-		m_draw_fbo->release();
-		m_draw_fbo = nullptr;
-	}
+		// Deferred release: queue the retired framebuffer instead of
+		// releasing it immediately. Keep at most 4 queued; beyond
+		// that, release the oldest one. Release is spread one at a
+		// time and lags allocation by 4 replacement cycles, so the
+		// two no longer collide in the same moment.
+		m_retired_fbos.push_back(std::move(m_draw_fbo));
 
+		while (m_retired_fbos.size() > 4)
+		{
+			m_retired_fbos.front()->release();
+			m_retired_fbos.erase(m_retired_fbos.begin());
+		}
+	}
 #endif
-	// Frame dump, every pass: the targets about to be replaced are finished, so save them first.
-	if (m_frame_dump.active && m_frame_dump.mode == rsx::frame_dump::dump_mode::every_pass && m_draw_fbo && m_frame_dump.draws) [[unlikely]]
 	{
 		frame_dump_capture("target switch");
 	}
