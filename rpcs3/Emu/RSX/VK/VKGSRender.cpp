@@ -1586,11 +1586,11 @@ bool VKGSRender::on_vram_exhausted(rsx::problem_severity severity)
 
 	const auto resources = res();
 	bool texture_cache_relieved = false;
-#ifdef __APPLE__
-#if TARGET_OS_IPHONE
+#if defined(__ANDROID__)
+#if 1
 	// iOS is often killed before fatal, so evict at severe too, at most every 5 s as it needs the hard sync
 	static std::chrono::steady_clock::time_point s_last_severe_eviction{};
-	bool severe_eviction = s_texture_quota_eviction;
+	bool severe_eviction =false;
 
 	if (const auto now = std::chrono::steady_clock::now();
 		severity == rsx::problem_severity::severe && resources && now - s_last_severe_eviction >= std::chrono::seconds(5))
@@ -1612,7 +1612,7 @@ bool VKGSRender::on_vram_exhausted(rsx::problem_severity severity)
 		if (rsx::prof::enabled()) [[unlikely]] rsx::prof::g_flush_sites[1]++; flush_command_queue(true, true);
 		g_fxo->get<vk::driver_manager_thread>().drain();
 
-#ifdef __APPLE__
+#if defined(__ANDROID__)
 		if (resources && (severe_eviction || resources->texture_cache.is_overallocated()))
 #else
 		if (resources && resources->texture_cache.is_overallocated())
